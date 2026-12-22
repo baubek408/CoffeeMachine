@@ -1,34 +1,26 @@
-class MenuItems:
-    """Models each menu items."""
-    def __init__(self, name, cost, water, milk, coffee):
-        self.name = name
-        self.cost = cost
-        self.ingredients = {
-            "water": water,
-            "milk": milk,
-            "coffee": coffee
-        }
+"""Drinks the machine can make. Prices are stored in cents to avoid float errors."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class MenuItem:
+    name: str
+    cost: int  # cents
+    ingredients: dict[str, int]
 
 
 class Menu:
-    """Models the Menu with drinks."""
-    def __init__(self):
-        self.menu = [
-            MenuItems(name='latte', cost=2.5, water=200, milk=150, coffee=24),
-            MenuItems(name='espresso', cost=1.5, water=50, milk=0, coffee=18),
-            MenuItems(name='cappuccino', cost=3, water=250, milk=50, coffee=24),
+    def __init__(self) -> None:
+        self.items = [
+            MenuItem("latte", 250, {"water": 200, "milk": 150, "coffee": 24}),
+            MenuItem("espresso", 150, {"water": 50, "coffee": 18}),
+            MenuItem("cappuccino", 300, {"water": 250, "milk": 50, "coffee": 24}),
         ]
 
-    def get_items(self):
-        """Returns all the names of available menu items."""
-        options = ""
-        for item in self.menu:
-            options += f"{item.name}/"
-        return options
+    def names(self) -> list[str]:
+        return [item.name for item in self.items]
 
-    def find_drinks(self, order_name):
-        """Searches the menu for particular drink by name. Returns that item if it exists, otherwise returns None."""
-        for item in self.menu:
-            if item.name == order_name:
-                return item
-        print("Sorry that item is not available.")
+    def find(self, name: str) -> MenuItem | None:
+        """Return the drink with this name, or None if it is not on the menu."""
+        wanted = name.strip().lower()
+        return next((item for item in self.items if item.name == wanted), None)
