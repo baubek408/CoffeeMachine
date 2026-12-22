@@ -1,32 +1,43 @@
+"""Tracks ingredients and brews drinks."""
+from typing import ClassVar
+
+from menu import MenuItem
+
+UNITS = {"water": "ml", "milk": "ml", "coffee": "g"}
+
+
 class CoffeeMaker:
-    def __init__(self):
-        self.resources = {
-            "water": 300,
-            "milk": 200,
-            "coffee": 100
-        }
+    CAPACITY: ClassVar[dict[str, int]] = {"water": 300, "milk": 200, "coffee": 100}
 
-    def report(self):
-        for key in self.resources:
-            if key == "coffee":
-                print(f"{key}: {self.resources[key]}g")
-            else:
-                print(f"{key}: {self.resources[key]}ml")
+    def __init__(self, resources: dict[str, int] | None = None) -> None:
+        """Start full, or with the amounts saved from an earlier run."""
+        self.resources = dict(self.CAPACITY if resources is None else resources)
+        if set(self.resources) != set(self.CAPACITY) or not all(
+            isinstance(amount, int) and amount >= 0 for amount in self.resources.values()
+        ):
+            raise ValueError(f"ingredients must be whole amounts of {', '.join(self.CAPACITY)}")
 
-    def is_resource_sufficient(self, drink):
-        """Returns True when order can be made, False if ingredients are insufficient."""
-        can_make = True
-        for item in drink.ingredients:
-            if drink.ingredients[item] > self.resources[item]:
-                print(f"Sorry there is not enough {item}")
-                can_make = False
-        return can_make
+    def report(self) -> str:
+        return "\n".join(
+            f"{name.capitalize()}: {amount}{UNITS[name]}"
+            for name, amount in self.resources.items()
+        )
 
-    def make_coffee(self, order):
-        """Deducts the required ingredients from the resources."""
-        for item in order.ingredients:
-            self.resources[item] -= order.ingredients[item]
-        print(f"Here is your {order.name}. Enjoy!!!")
+    def missing_ingredients(self, drink: MenuItem) -> list[str]:
+        """Return the ingredients there is not enough of (empty list = can brew)."""
+        return [
+            name
+            for name, amount in drink.ingredients.items()
+            if amount > self.resources[name]
+        ]
 
+    def make(self, drink: MenuItem) -> None:
+        """Deduct the ingredients of one drink."""
+        missing = self.missing_ingredients(drink)
+        if missing:
+            raise ValueError(f"not enough {', '.join(missing)}")
+        for name, amount in drink.ingredients.items():
+            self.resources[name] -= amount
 
-
+    def refill(self) -> None:
+        self.resources = dict(self.CAPACITY)
