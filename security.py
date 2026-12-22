@@ -4,7 +4,7 @@ import hmac
 import math
 import secrets
 import time
-from typing import Callable
+from collections.abc import Callable
 
 ITERATIONS = 200_000  # makes each guess slow for someone who copies the state file
 
